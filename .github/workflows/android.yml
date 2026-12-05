@@ -17,34 +17,29 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Extract project
         run: |
           mkdir -p project
-          unzip -q clone-adv.zip -d project
+          unzip -o clone-adv.zip -d project
           ls -la project
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Check Gradle wrapper
-        working-directory: project
+      - name: Check Android SDK
         run: |
-          ls -la
-          ls -la gradle/wrapper
-          chmod +x gradlew
-          ./gradlew --version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME"
 
       - name: Build Debug APK
         working-directory: project
         run: |
+          chmod +x gradlew
           ./gradlew --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
