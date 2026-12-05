@@ -35,6 +35,22 @@ jobs:
           ls -la
           test -f gradlew
 
+      - name: Ensure Debug Keystore
+        working-directory: project
+        run: |
+          if [ ! -f debug.keystore ]; then
+            STORE_PASS=$(python3 -c 'import glob,re; t="".join(open(p).read() for p in glob.glob("app/build.gradle*")); m=re.search(r"debugConfig\s*\{([^}]*)\}",t,re.S); b=m.group(1) if m else t; r=re.search(r"storePassword\s*=?\s*[\x27\"]([^\x27\"]+)[\x27\"]",b); print(r.group(1) if r else "android")')
+            KEY_ALIAS=$(python3 -c 'import glob,re; t="".join(open(p).read() for p in glob.glob("app/build.gradle*")); m=re.search(r"debugConfig\s*\{([^}]*)\}",t,re.S); b=m.group(1) if m else t; r=re.search(r"keyAlias\s*=?\s*[\x27\"]([^\x27\"]+)[\x27\"]",b); print(r.group(1) if r else "androiddebugkey")')
+            KEY_PASS=$(python3 -c 'import glob,re; t="".join(open(p).read() for p in glob.glob("app/build.gradle*")); m=re.search(r"debugConfig\s*\{([^}]*)\}",t,re.S); b=m.group(1) if m else t; r=re.search(r"keyPassword\s*=?\s*[\x27\"]([^\x27\"]+)[\x27\"]",b); print(r.group(1) if r else "android")')
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Build APK
         working-directory: project
         run: |
