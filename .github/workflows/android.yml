@@ -1,4 +1,3 @@
-
 name: Build Clone Adv APK
 
 on:
@@ -16,37 +15,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Extract project
-        run: |
-          mkdir -p project
-          unzip -o clone-adv.zip -d project
-          ls -la project
-
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Check Android SDK
+      - name: Extract Project
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME"
+          mkdir -p project
+          unzip -o clone-adv.zip -d project
 
-      - name: Patch Android project
-  working-directory: project
-  run: |
-    sed -i 's/compileSdk { version = release(36) { minorApiLevel = 1 } }/compileSdk = 36/' app/build.gradle.kts
-    sed -i '/signingConfig = signingConfigs.getByName("debugConfig")/d' app/build.gradle.kts
+      - name: Check Project
+        working-directory: project
+        run: |
+          ls -la
+          test -f gradlew
 
-- name: Build Debug APK
-  working-directory: project
-  run: |
-    chmod +x gradlew
-    ./gradlew --no-daemon assembleDebug --stacktrace
+      - name: Build APK
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -54,4 +47,3 @@ jobs:
           name: Clone-Adv-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
