@@ -1,4 +1,3 @@
-
 name: Build Clone Adv APK
 
 on:
@@ -38,4 +37,3 @@ jobs:
         with:
           name: Clone-Adv-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          
