@@ -36,11 +36,17 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls -la "$ANDROID_HOME"
 
-      - name: Build Debug APK
-        working-directory: project
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug --stacktrace
+      - name: Patch Android project
+  working-directory: project
+  run: |
+    sed -i 's/compileSdk { version = release(36) { minorApiLevel = 1 } }/compileSdk = 36/' app/build.gradle.kts
+    sed -i '/signingConfig = signingConfigs.getByName("debugConfig")/d' app/build.gradle.kts
+
+- name: Build Debug APK
+  working-directory: project
+  run: |
+    chmod +x gradlew
+    ./gradlew --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
