@@ -1,3 +1,4 @@
+
 name: Build Clone Adv APK
 
 on:
@@ -7,18 +8,24 @@ on:
       - 'clone-adv.zip'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
-        run: unzip -o clone-adv.zip -d .
+      - name: Extract project
+        run: |
+          mkdir -p project
+          unzip -q clone-adv.zip -d project
+          ls -la project
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,13 +34,23 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build APK
+      - name: Check Gradle wrapper
+        working-directory: project
         run: |
+          ls -la
+          ls -la gradle/wrapper
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --version
+
+      - name: Build Debug APK
+        working-directory: project
+        run: |
+          ./gradlew --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Clone-Adv-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
